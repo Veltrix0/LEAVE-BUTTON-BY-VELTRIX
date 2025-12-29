@@ -1,0 +1,88 @@
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local player = Players.LocalPlayer
+
+-- UI Container
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "VeltrixMini"
+pcall(function() screenGui.Parent = CoreGui end)
+
+-- Noch kleinere UI (140x55)
+local kickButton = Instance.new("TextButton")
+kickButton.Name = "MainBtn"
+kickButton.Size = UDim2.new(0, 140, 0, 55) 
+kickButton.Position = UDim2.new(0.5, -70, 0.5, -27)
+kickButton.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+kickButton.Text = "" 
+kickButton.AutoButtonColor = true
+kickButton.Parent = screenGui
+
+-- "LEAVE GAME" Label
+local leaveLabel = Instance.new("TextLabel")
+leaveLabel.Size = UDim2.new(1, 0, 0.35, 0)
+leaveLabel.Position = UDim2.new(0, 0, 0.05, 0)
+leaveLabel.Text = "LEAVE GAME"
+leaveLabel.Font = Enum.Font.GothamBold -- Fett
+leaveLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+leaveLabel.TextSize = 12
+leaveLabel.BackgroundTransparency = 1
+leaveLabel.Parent = kickButton
+
+-- "by Veltrix" Label
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(1, 0, 0.25, 0)
+creditLabel.Position = UDim2.new(0, 0, 0.38, 0)
+creditLabel.Text = "by Veltrix"
+creditLabel.Font = Enum.Font.GothamBold -- Fett
+creditLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+creditLabel.TextSize = 9
+creditLabel.BackgroundTransparency = 1
+creditLabel.Parent = kickButton
+
+-- Discord Link Label
+local discordLabel = Instance.new("TextLabel")
+discordLabel.Size = UDim2.new(1, -10, 0, 15)
+discordLabel.Position = UDim2.new(0, 5, 0.68, 0)
+discordLabel.Text = "https://discord.gg/6qSEgZX8vF"
+discordLabel.Font = Enum.Font.SourceSansBold -- Fett
+discordLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+discordLabel.TextScaled = true 
+discordLabel.BackgroundTransparency = 1
+discordLabel.Parent = kickButton
+
+-- Style
+Instance.new("UICorner", kickButton).CornerRadius = UDim.new(0, 6)
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Thickness = 1.5
+uiStroke.Color = Color3.fromRGB(255, 255, 255)
+uiStroke.Parent = kickButton
+
+-- Dragging Logic
+local dragging, dragStart, startPos, dragDistance = false, nil, nil, 0
+
+kickButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging, dragStart, startPos, dragDistance = true, input.Position, kickButton.Position, 0
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        dragDistance = delta.Magnitude
+        kickButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+kickButton.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+        if dragDistance < 10 then
+            -- Kickt nicht mit Nachricht, sondern schließt die Verbindung zum Server
+            -- Das wirft dich meist direkt ins Menü oder zeigt den Standard-Verbindungsfehler
+            game:Shutdown() 
+        end
+    end
+end)
